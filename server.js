@@ -72,30 +72,6 @@ async function aggregateAccounts() {
   return { accounts, total_balance: Number(total.toFixed(2)) };
 }
 
-/**
- * Use case 4 — Phase 4: at the point of sale, pick the card carrying the best offer
- * for this merchant category and apply the discount automatically.
- */
-async function posSmartDiscount(amount, merchantCategory) {
-  const offers = await Promise.all(BANK_KEYS.map(async (bank) => {
-    const card = await bankGet(`/banks/${bank}/products/credit-cards`);
-    return { bank, ...card.merchant_offer, cashback_percent: card.cashback_percent };
-  }));
-  const eligible = offers.filter((offer) => offer.merchant_category === merchantCategory);
-  const best = eligible.sort((a, b) => b.discount_percent - a.discount_percent)[0];
-  if (!best) {
-    return { selected_card: null, discount_percent: 0, payable: amount, original_amount: amount };
-  }
-  const payable = Number((amount * (1 - best.discount_percent / 100)).toFixed(2));
-  return {
-    selected_card: best.bank,
-    discount_percent: best.discount_percent,
-    original_amount: amount,
-    payable,
-    saved: Number((amount - payable).toFixed(2)),
-  };
-}
-
 /** Use case 5 — Phase 3 & 4: ask the card issuer for an automated credit limit review. */
 async function requestCreditLimitBoost(bank, requestedAmount) {
   return bankPost(`/banks/${bank}/accounts/credit-limit-review`, {
@@ -195,13 +171,6 @@ const server = createServer(async (req, res) => {
       const body = await readBody(req);
       const applications = await applyForCreditCards(body.applicant_name || 'Maria');
       return sendJson(res, 200, { applications });
-    }
-    if (req.method === 'POST' && path === '/api/pos/checkout') {
-      const body = await readBody(req);
-      return sendJson(res, 200, await posSmartDiscount(
-        Number(body.amount || 0),
-        body.merchant_category || 'fine_dining',
-      ));
     }
     if (req.method === 'POST' && path === '/api/credit-limit') {
       const body = await readBody(req);

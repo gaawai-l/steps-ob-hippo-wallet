@@ -52,13 +52,6 @@
   </section>
 
   <section>
-    <h2>POS smart discount</h2>
-    <p class="phase">Phase 4 &middot; auto-select the best dining card at the restaurant terminal</p>
-    <button data-action="pos">Pay HKD 1,860 at the Italian restaurant</button>
-    <pre id="pos-out" hidden></pre>
-  </section>
-
-  <section>
     <h2>Instant credit limit boost</h2>
     <p class="phase">Phase 3 &amp; 4 &middot; automated review when the bill exceeds the limit</p>
     <button data-action="limit">Request review on S-DBS</button>
@@ -115,9 +108,6 @@ const actions = {
     document.getElementById('accounts-out').innerHTML =
       `<table><thead><tr><th>Bank</th><th>Type</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>
        <p class="phase">Total: ${data.total_balance.toLocaleString()} HKD</p>`;
-  },
-  async pos() {
-    show('pos-out', await post('/api/pos/checkout', { amount: 1860, merchant_category: 'fine_dining' }));
   },
   async limit() {
     show('limit-out', await post('/api/credit-limit', { bank: 's-dbs', requested_amount: 26000 }));
