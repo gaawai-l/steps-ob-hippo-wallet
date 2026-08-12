@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hippo FinTech Wallet</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --ink: #14171f; --muted: #667085; --line: #e4e7ec; --accent: #1f6feb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #101317; --card: #171b21; --ink: #e9edf3; --muted: #98a2b3; --line: #262c35; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  header { padding: 24px 20px 8px; }
+  h1 { margin: 0; font-size: 20px; }
+  p.sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  main { display: grid; gap: 14px; padding: 16px 20px 40px; max-width: 780px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { margin: 0 0 4px; font-size: 15px; }
+  .phase { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  pre { background: rgba(127,127,127,.1); border-radius: 8px; padding: 10px; overflow: auto; font-size: 12px; margin: 10px 0 0; max-height: 260px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hippo FinTech Wallet</h1>
+  <p class="sub">A Third-Party Service Provider calling the simulated banks' Open APIs.</p>
+</header>
+<main>
+  <section>
+    <h2>Mortgage rate aggregation</h2>
+    <p class="phase">Phase 1 &middot; compare rates across S-HSBC, S-SCB, S-DBS and S-BOC</p>
+    <button data-action="rates">Compare rates</button>
+    <div id="rates-out"></div>
+  </section>
+
+  <section>
+    <h2>One-click credit card applications</h2>
+    <p class="phase">Phase 2 &middot; submit a pre-filled application to all four banks</p>
+    <button data-action="apply">Apply to all banks</button>
+    <pre id="apply-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Account aggregation</h2>
+    <p class="phase">Phase 3 &middot; consolidated balances and transaction history</p>
+    <button data-action="accounts">Load accounts</button>
+    <div id="accounts-out"></div>
+  </section>
+
+  <section>
+    <h2>POS smart discount</h2>
+    <p class="phase">Phase 4 &middot; auto-select the best dining card at the restaurant terminal</p>
+    <button data-action="pos">Pay HKD 1,860 at the Italian restaurant</button>
+    <pre id="pos-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Instant credit limit boost</h2>
+    <p class="phase">Phase 3 &amp; 4 &middot; automated review when the bill exceeds the limit</p>
+    <button data-action="limit">Request review on S-DBS</button>
+    <pre id="limit-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Smart bill splitting</h2>
+    <p class="phase">Phase 4 &middot; real-time FPS transfers from each payer's bank</p>
+    <button data-action="split">Split HKD 1,860 with two friends</button>
+    <pre id="split-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Point stacking &amp; offset</h2>
+    <p class="phase">Phase 3 &amp; 4 &middot; convert reward points into cash credit at checkout</p>
+    <button data-action="points">Redeem 12,000 S-DBS points</button>
+    <pre id="points-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Micro-wealth investment</h2>
+    <p class="phase">Phase 4 &middot; round up the bill and route the spare change into a fund</p>
+    <button data-action="roundup">Round up and invest</button>
+    <pre id="roundup-out" hidden></pre>
+  </section>
+</main>
+<script>
+const post = (path, body) => fetch(path, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body || {}),
+}).then((r) => r.json());
+
+const show = (id, data) => {
+  const node = document.getElementById(id);
+  node.hidden = false;
+  node.textContent = JSON.stringify(data, null, 2);
+};
+
+const actions = {
+  async rates() {
+    const data = await fetch('/api/rates').then((r) => r.json());
+    const rows = data.rates.map((rate, index) => `<tr><td>${index === 0 ? '★' : ''}</td><td>${rate.name}</td><td>${rate.mortgage_rate}%</td></tr>`).join('');
+    document.getElementById('rates-out').innerHTML =
+      `<table><thead><tr><th></th><th>Bank</th><th>Mortgage rate</th></tr></thead><tbody>${rows}</tbody></table>`;
+  },
+  async apply() {
+    show('apply-out', await post('/api/applications', { applicant_name: 'Maria' }));
+  },
+  async accounts() {
+    const data = await fetch('/api/accounts').then((r) => r.json());
+    const rows = data.accounts.map((account) => `<tr><td>${account.bank}</td><td>${account.type}</td><td>${account.balance.toLocaleString()} ${account.currency}</td></tr>`).join('');
+    document.getElementById('accounts-out').innerHTML =
+      `<table><thead><tr><th>Bank</th><th>Type</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>
+       <p class="phase">Total: ${data.total_balance.toLocaleString()} HKD</p>`;
+  },
+  async pos() {
+    show('pos-out', await post('/api/pos/checkout', { amount: 1860, merchant_category: 'fine_dining' }));
+  },
+  async limit() {
+    show('limit-out', await post('/api/credit-limit', { bank: 's-dbs', requested_amount: 26000 }));
+  },
+  async split() {
+    show('split-out', await post('/api/split-bill', { amount: 1860, payers: ['s-hsbc', 's-boc'] }));
+  },
+  async points() {
+    show('points-out', await post('/api/points/offset', { bank: 's-dbs', points: 12000 }));
+  },
+  async roundup() {
+    show('roundup-out', await post('/api/roundup', { amount: 1581, bank: 's-scb', product_code: 'SCB-MF-GLOBAL' }));
+  },
+};
+
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await actions[button.dataset.action]();
+  } catch (error) {
+    alert(String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

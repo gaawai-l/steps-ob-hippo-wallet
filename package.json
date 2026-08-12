@@ -1,0 +1,9 @@
+{
+  "name": "steps-ob-hippo-wallet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hippo FinTech Wallet - a TSP consuming the simulated banks' Open APIs",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" }
+}
